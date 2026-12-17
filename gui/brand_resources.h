@@ -1,0 +1,3 @@
+#pragma once
+#define IDI_ODDTAKE_JUMP_CUT 101
+#define IDR_ODDTAKE_JUMP_CUT_MARK 102

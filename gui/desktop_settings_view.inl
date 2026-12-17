@@ -1,0 +1,24 @@
+// Desktop preferences share the Production navigation, never the scene controls.
+using namespace desktop_settings;
+const int sx=259, sw=min(W-sx-42,980);
+write(sx,78,sw,28,L"APPLICATION",14,ui::detail,true);
+titleInk(sx,108,sw,58,L"Settings",44);
+bodyHelp(sx,173,sw,31,L"Choose how ODDTAKE opens, closes, and uses the tray.");
+deck(sx,229,sw,267,14);
+titleInk(sx+25,249,sw-50,42,L"Window & notification area",26);
+cut(sx+25,301,sw-50);
+write(sx+25,315,sw-437,35,L"When I close the window",23,paper,true);
+bodyHelp(sx+25,358,sw-50,28,L"Keep in tray leaves ODDTAKE running when you close the window.");
+chip(SettingsExit,sx+sw-390,317,147,36,L"Exit ODDTAKE",true,!desktopPrefs.has(closeToTray));
+chip(SettingsTray,sx+sw-231,317,206,36,L"Keep in tray",true,desktopPrefs.has(closeToTray));
+cut(sx+25,397,sw-50);
+write(sx+25,410,sw-215,36,L"Minimize to tray",23,paper,true);
+bodyHelp(sx+25,454,sw-215,28,L"Hide the taskbar button when you minimize ODDTAKE.");
+chip(SettingsMinimize,sx+sw-127,422,102,39,desktopPrefs.has(minimizeToTray)?L"On":L"Off",true,desktopPrefs.has(minimizeToTray));
+deck(sx,516,sw,112,14);
+write(sx+25,532,sw-215,38,L"Start maximized",23,paper,true);
+bodyHelp(sx+25,579,sw-215,27,L"Open ODDTAKE maximized next time.");
+chip(SettingsMaximized,sx+sw-127,550,102,39,desktopPrefs.has(startMaximized)?L"On":L"Off",true,desktopPrefs.has(startMaximized));
+glyph(sx,657,28,30,L"\ue946",18,ui::detail);
+bodyHelp(sx+39,662,sw-42,35,L"Click the tray icon to reopen ODDTAKE, or right-click it to exit.");
+if(!desktopNotice.empty())write(sx,706,sw,34,desktopNotice,17,ui::detail,true);

@@ -1,0 +1,12 @@
+/build-native/
+/cache/
+/output/
+/runs/
+/temp/
+/gui/bin/
+*.obj
+*.res
+*.exe
+*.dll
+__pycache__/
+*.pyc

@@ -1,0 +1,46 @@
+# ODDTAKE picture-only: first-frame animation; no dialogue input.
+# Prompt travels as data; only the checked-in graph is executable.
+var {
+    model_path = "assets/ltx-test/transformer.gguf"
+    text_path = "assets/ltx-test/encoder.gguf"
+    vae_path = "assets/ltx-test/video-vae.safetensors"
+    audio_vae_path = "assets/ltx-test/audio-vae.safetensors"
+    first_path = "reference.png"
+    output_path = "take.avi"
+    width = 512
+    height = 288
+    frames = 49
+    seed = 42
+}
+
+fn main(shot_prompt) {
+    fps = 24
+    model = load_dit(model_path, family = "ltxav", backend = "vulkan0", params_backend = "cpu")
+    text = load_text_encoder(text_path, family = "ltxav", backend = "cpu", params_backend = "cpu", projection_path = model_path)
+    vae = load_vae(vae_path, family = "ltxav", backend = "vulkan0", params_backend = "cpu")
+    audio_vae = load_audio_vae(audio_vae_path, family = "ltxav", backend = "cpu", params_backend = "cpu")
+    rng = make_rng("cpu", seed = seed)
+    shape = latent_shape(vae, width = width, height = height, frames = frames)
+    audio_shape = audio_latent_shape(audio_vae, frames = frames, fps = fps)
+    pixels = tensor::unsqueeze(image::to_f32(image::load(first_path), channels = 3), axis = 2)
+    still_latent = vae_to_dit_latents(vae, vae_encode(vae, pixels, rng = rng))
+    clean_video = tensor::replace_slice(tensor::zeros(shape), still_latent, axis = 2, start = 0)
+    video_mask = tensor::index_fill(tensor::full(shape, 1), axis = 2, indices = [0], value = 0.0)
+    audio = tensor::zeros(audio_shape)
+    spatial = shape[0] * shape[1] * shape[2]
+    tails = math::ceil_div(tensor::numel(audio), spatial)
+    tail_shape = [shape[0], shape[1], shape[2], tails, 1]
+    flat = tensor::reshape(audio, [tensor::numel(audio)])
+    tail = tensor::reshape(tensor::pad(flat, [0, math::product(tail_shape) - tensor::numel(audio)]), tail_shape)
+    base = tensor::concat([clean_video, tail], axis = 3)
+    # Zero mask preserves silent conditioning; program audio is mixed separately.
+    mask = tensor::concat([video_mask, tensor::zeros(tail_shape)], axis = 3)
+    condition = encode_prompt(text, shot_prompt, width = width, height = height)
+    pred = predictor(model, condition, audio_length = audio_shape[1], fps = fps)
+    sigmas = tensor::vector([1.0,0.99375,0.9875,0.98125,0.975,0.909375,0.725,0.421875,0.0])
+    start = add_noise(pred, base, tensor::randn_like(base, rng = rng), sigma = sigmas[0])
+    result = sample(start, sigmas, predict = pred, method = "euler_a", rng = rng, base = base, denoise_mask = mask, mask_input = true)
+    video_latent = result[:, :, :shape[2], :shape[3]]
+    decoded = vae_decode(vae, dit_to_vae_latents(vae, video_latent))
+    return {output_path = video::save(output_path, {frames = decoded, fps_num = fps, fps_den = 1})}
+}

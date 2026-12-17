@@ -1,0 +1,3 @@
+#include "brand_resources.h"
+IDI_ODDTAKE_JUMP_CUT ICON "branding/oddtake-jump-cut.ico"
+IDR_ODDTAKE_JUMP_CUT_MARK RCDATA "branding/oddtake-jump-cut-mark.png"
