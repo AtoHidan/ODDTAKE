@@ -6,7 +6,7 @@
 
 ![ODDTAKE's Production workspace](assets/oddtake-preview.png)
 
-[Watch the short workflow GIF](assets/oddtake-workflow.gif)
+![ODDTAKE workflow: Describe, Script, Plan, and Scene Previews](assets/oddtake-workflow.gif)
 
 ## What you can try
 
