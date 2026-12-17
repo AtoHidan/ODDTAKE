@@ -4,8 +4,6 @@
 
 [Download the Windows preview](https://github.com/AtoHidan/ODDTAKE/releases/tag/v0.1.0-rc) · [Build from source](docs/BUILDING.md) · [Report a problem](https://github.com/AtoHidan/ODDTAKE/issues)
 
-![ODDTAKE's Production workspace](assets/oddtake-preview.png)
-
 ![ODDTAKE workflow: Describe, Script, Plan, and Scene Previews](assets/oddtake-workflow.gif)
 
 ## What you can try
